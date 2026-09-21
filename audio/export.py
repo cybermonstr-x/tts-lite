@@ -65,6 +65,8 @@ def _concat_with_crossfade(
             out = np.concatenate([out, nxt])
 
     # Normalize to prevent clipping from crossfade summation
+    if len(out) == 0:
+        return out
     peak = float(np.max(np.abs(out)))
     if peak > 1.0:
         out = out / peak
@@ -169,6 +171,9 @@ class ExportWorker(QThread):
                     logger.info("Synth [%d] returned None (cancelled?)", i)
                     return
                 audio, sr = result
+                if len(audio) == 0:
+                    logger.info("Synth [%d] returned empty audio, skipping", i)
+                    continue
                 logger.info(
                     "Synth [%d] done: %d samples @ %d Hz, min=%.4f max=%.4f",
                     i + 1,

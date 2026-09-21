@@ -22,6 +22,23 @@ try:
     _onnx_datas, _onnx_binaries, _onnx_hidden = collect_all('onnxruntime')
 except Exception:
     _onnx_datas, _onnx_binaries, _onnx_hidden = [], [], []
+try:
+    _piper_datas, _piper_binaries, _piper_hidden = collect_all('piper')
+except Exception:
+    _piper_datas, _piper_binaries, _piper_hidden = [], [], []
+# Piper espeak-ng-data and espeakbridge.pyd are not collected automatically
+import piper as _piper_mod
+import os as _os
+_piper_dir = _os.path.dirname(_piper_mod.__file__)
+_piper_espeak_data = _os.path.join(_piper_dir, 'espeak-ng-data')
+_piper_espeakbridge = _os.path.join(_piper_dir, 'espeakbridge.pyd')
+
+_piper_manual_datas = []
+_piper_manual_binaries = []
+if _os.path.isdir(_piper_espeak_data):
+    _piper_manual_datas.append((_piper_espeak_data, 'piper/espeak-ng-data'))
+if _os.path.isfile(_piper_espeakbridge):
+    _piper_manual_binaries.append((_piper_espeakbridge, 'piper'))
 
 datas = [
     ('resources/styles/*.qss', 'resources/styles'),
@@ -31,8 +48,8 @@ datas = [
     ('README.md', '.'),
     ('README_RU.md', '.'),
     ('resources/promo.txt', 'resources'),
-] + _ffmpeg_datas + _onnx_datas
-binaries = _ffmpeg_binaries + _onnx_binaries
+] + _ffmpeg_datas + _onnx_datas + _piper_datas + _piper_manual_datas
+binaries = _ffmpeg_binaries + _onnx_binaries + _piper_binaries + _piper_manual_binaries
 
 # Hidden imports — must include runtime deps that PyInstaller misses via static analysis
 hiddenimports = [
@@ -44,6 +61,11 @@ hiddenimports = [
     'sounddevice',
     'soundfile',
     'piper',
+    'piper.phonemize_espeak',
+    'piper.phoneme_ids',
+    'piper.config',
+    'piper.const',
+    'piper.voice',
     'onnxruntime',
     'pydub',
     'scipy',
@@ -57,7 +79,7 @@ hiddenimports = [
     'pydoc',
     'xmlrpc',
     'xmlrpc.client',
-] + _ffmpeg_hidden + _onnx_hidden
+] + _ffmpeg_hidden + _onnx_hidden + _piper_hidden
 
 # Excluded modules to speed up build (do NOT exclude unittest/pydoc/xmlrpc — supertonic needs them)
 excludes = [
