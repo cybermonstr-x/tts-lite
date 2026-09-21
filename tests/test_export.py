@@ -31,8 +31,8 @@ class TestExportWorker:
         worker.run()
         assert out.exists()
         frames, sr = _read_wav(out)
-        # 15ms crossfade removes 330 samples (22050*0.015)
-        expected = 2205 * 2 - int(22050 * 0.015)
+        # 20ms crossfade removes 441 samples (22050*0.02)
+        expected = 2205 * 2 - int(22050 * 0.02)
         assert frames == expected and sr == 22050
 
     def test_skips_empty_sentences(self, tmp_path):

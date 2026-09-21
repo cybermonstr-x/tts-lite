@@ -35,45 +35,39 @@ def _get_ffmpeg_path():
 
 
 def _concat_with_crossfade(
-    chunks: list[np.ndarray], sr: int, fade_ms: int = 15
+    chunks: list[np.ndarray], sr: int, fade_ms: int = 20
 ) -> np.ndarray:
-    """Concatenate audio chunks with fade-in/fade-out + crossfade to remove clicks.
+    """Concatenate audio chunks with crossfade to remove clicks at boundaries.
 
-    Strategy:
-    1. Apply fade-out to end of each chunk (except last)
-    2. Apply fade-in to start of each chunk (except first)
-    3. Crossfade overlap at boundaries
-    This eliminates clicks from phase discontinuities at chunk boundaries.
+    Uses equal-power crossfade (cos/sin ramps) at boundaries, then normalizes
+    the entire output to [-1, 1] to prevent any clipping from signal summation.
     """
     if not chunks:
         return np.array([], dtype=np.float32)
     if len(chunks) == 1:
-        return chunks[0]
+        return chunks[0].astype(np.float32)
     fade_n = int(sr * fade_ms / 1000)
     if fade_n < 2:
         return np.concatenate([c.astype(np.float32) for c in chunks])
 
-    fade_out = np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
-    fade_in = np.linspace(0.0, 1.0, fade_n, dtype=np.float32)
+    # Equal-power crossfade ramps (cos² + sin² = 1.0 at every point)
+    t = np.linspace(0.0, np.pi / 2, fade_n, dtype=np.float32)
+    fade_out = np.cos(t)  # 1.0 -> 0.0
+    fade_in = np.sin(t)   # 0.0 -> 1.0
 
-    # Phase 1: apply per-chunk fades to remove boundary discontinuities
-    prepared = []
-    for i, chunk in enumerate(chunks):
-        c = chunk.astype(np.float32)
-        if i > 0 and len(c) >= fade_n:
-            c[:fade_n] = c[:fade_n] * fade_in
-        if i < len(chunks) - 1 and len(c) >= fade_n:
-            c[-fade_n:] = c[-fade_n:] * fade_out
-        prepared.append(c)
-
-    # Phase 2: crossfade at boundaries
-    out = prepared[0]
-    for nxt in prepared[1:]:
+    out = chunks[0].astype(np.float32)
+    for nxt in chunks[1:]:
+        nxt = nxt.astype(np.float32)
         if len(out) >= fade_n and len(nxt) >= fade_n:
-            out[-fade_n:] = out[-fade_n:] + nxt[:fade_n]
+            out[-fade_n:] = out[-fade_n:] * fade_out + nxt[:fade_n] * fade_in
             out = np.concatenate([out, nxt[fade_n:]])
         else:
             out = np.concatenate([out, nxt])
+
+    # Normalize to prevent clipping from crossfade summation
+    peak = float(np.max(np.abs(out)))
+    if peak > 1.0:
+        out = out / peak
     return out
 
 
@@ -233,6 +227,7 @@ class ExportWorker(QThread):
             sample_rate,
             self.output_path,
         )
+        audio = np.clip(audio, -1.0, 1.0)
         audio_int = (audio * 32767).astype(np.int16)
 
         with wave.open(str(self.output_path), "wb") as wf:
@@ -247,6 +242,7 @@ class ExportWorker(QThread):
         try:
             from pydub import AudioSegment
 
+            audio = np.clip(audio, -1.0, 1.0)
             audio_int = (audio * 32767).astype(np.int16)
 
             audio_segment = AudioSegment(
