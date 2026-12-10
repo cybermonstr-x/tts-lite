@@ -8,7 +8,7 @@ sounddevice>=0.4.6
 pydub>=0.25.0
 
 # TTS engines (all MIT-licensed Python wrappers)
-edge-tts>=6.1.9
+edge-tts>=7.4.2,<8.0.0
 piper-tts>=1.2.0
 supertonic>=1.3.1
 
