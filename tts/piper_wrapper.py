@@ -31,7 +31,7 @@ AVAILABLE_VOICES = {
         "gender": "female",
         "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
         "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json",  # noqa: E501
-        "sha256": None,
+        "sha256": "4b728cb782e535c3042df35a7f29c08a720e72ceb3ad681d5bc786db4011fadd",
     },
     "ru_RU-ruslan-medium": {
         "name": "Руслан (русский, мужской)",
@@ -39,7 +39,7 @@ AVAILABLE_VOICES = {
         "gender": "male",
         "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/ruslan/medium/ru_RU-ruslan-medium.onnx",  # noqa: E501
         "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/ruslan/medium/ru_RU-ruslan-medium.onnx.json",  # noqa: E501
-        "sha256": None,
+        "sha256": "0e1ca670683224328d07a6b28d45295dd00de18f50d4b94b62882b8e39681ffa",
     },
     "en_US-lessac-medium": {
         "name": "Lessac (English, male)",
@@ -47,7 +47,7 @@ AVAILABLE_VOICES = {
         "gender": "male",
         "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",  # noqa: E501
         "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",  # noqa: E501
-        "sha256": None,
+        "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",
     },
     "en_US-amy-medium": {
         "name": "Amy (English, female)",
@@ -55,7 +55,7 @@ AVAILABLE_VOICES = {
         "gender": "female",
         "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx",
         "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx.json",  # noqa: E501
-        "sha256": None,
+        "sha256": "cf9ccdec59f05adee47173f6fb4d89e8b0c5f30c178748d2572fe4efd1d2724c",
     },
 }
 
